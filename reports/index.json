@@ -1,0 +1,88 @@
+{
+ "reports": [
+  {
+   "kind": "kr-monthly",
+   "kind_name": "국내 월간",
+   "period": "2026-12",
+   "title": "국내 월간 리포트 · 2026년 12월",
+   "made": "2026-12-12",
+   "final": false,
+   "conclusions": [
+    "열린 공고는 같은 회사끼리 +0.5%. 식품·소비재가 +8.3%로 가장 많이 늘고, 게임은 -5.6%예요.",
+    "식품·소비재의 새 공고는 Hardware & Engineering 6개 · Finance & Accounting 6개가 이끌었고요.",
+    "새 공고가 몰린 Corporate Support · Finance & Accounting은 소싱을 일찍 시작하고, 재공고 296건에서 다른 회사가 고친 요건을 우리 JD에 반영해 보세요."
+   ],
+   "path": "kr-monthly/2026-12/"
+  },
+  {
+   "kind": "us-monthly",
+   "kind_name": "미국 월간",
+   "period": "2026-12",
+   "title": "미국 월간 리포트 · 2026년 12월",
+   "made": "2026-12-12",
+   "final": false,
+   "conclusions": [
+    "사무·전문직 열린 공고 190,061개, 이번 달 새 공고 50,669개 · 마감 43,847개예요 (현장직은 따로 159,850개). 사무·전문직이 가장 많이 는 곳은 Target Corporation · CVS Health예요.",
+    "사무직 Senior 이상 비중은 22.6%, Junior는 7.3%이고, 연봉 중앙은 $145k(Senior $163k)예요.",
+    "해고를 신고한 Qualcomm · Netflix의 경력자를 소싱 대상으로 보고, 미국에만 많은 직무(Sales Leadership)는 국내 JD 근거로 쓰세요."
+   ],
+   "path": "us-monthly/2026-12/"
+  },
+  {
+   "kind": "us-monthly",
+   "kind_name": "미국 월간",
+   "period": "2026-11",
+   "title": "미국 월간 리포트 · 2026년 11월",
+   "made": "2026-12-06",
+   "final": true,
+   "conclusions": [
+    "사무·전문직 열린 공고 82,038개, 이번 달 새 공고 10,940개 · 마감 11,211개예요 (현장직은 따로 46,361개). 사무·전문직이 가장 많이 는 곳은 Cisco · Palo Alto Networks예요.",
+    "사무직 Senior 이상 비중은 29.7%, Junior는 7.2%이고, 연봉 중앙은 $166k(Senior $178k)예요.",
+    "해고를 신고한 Qualcomm · Netflix의 경력자를 소싱 대상으로 보고, 미국에만 많은 직무(Retail Sales · Sales Leadership)는 국내 JD 근거로 쓰세요."
+   ],
+   "path": "us-monthly/2026-11/"
+  },
+  {
+   "kind": "kr-quarterly",
+   "kind_name": "국내 분기",
+   "period": "2026-Q3",
+   "title": "국내 분기 리포트 · 2026년 3분기",
+   "made": "2026-12-01",
+   "final": true,
+   "conclusions": [
+    "3분기 인원이 가장 많이 는 업종은 커머스·패션(중앙 +1.9%), 가장 준 업종은 IT·플랫폼(-1.4%)예요.",
+    "커머스·패션은 입사율 13.4%가 퇴사율 10.4%보다 높았고, 전체 반기 급여 인상률 중앙값은 +3.0%예요.",
+    "확장 신호 14곳(NC · 크래프톤 · 컴투스)과 겹치는 직군은 소싱을 일찍 시작하고, 위축 10곳(네이버 · 놀유니버스 · 넷마블)은 영입 기회로 보세요."
+   ],
+   "path": "kr-quarterly/2026-Q3/"
+  },
+  {
+   "kind": "kr-monthly",
+   "kind_name": "국내 월간",
+   "period": "2026-11",
+   "title": "국내 월간 리포트 · 2026년 11월",
+   "made": "2026-12-01",
+   "final": true,
+   "conclusions": [
+    "열린 공고는 같은 회사끼리 -0.2%. 금융이 +12.1%로 가장 많이 늘고, 식품·소비재는 -6.8%예요.",
+    "금융의 새 공고는 Corporate Support 11개 · (미분류) 10개가 이끌었고, 범농협이 많이 늘렸어요.",
+    "새 공고가 몰린 Corporate Support · Hardware & Engineering은 소싱을 일찍 시작하고, 재공고 189건에서 다른 회사가 고친 요건을 우리 JD에 반영해 보세요."
+   ],
+   "path": "kr-monthly/2026-11/"
+  },
+  {
+   "kind": "us-weekly",
+   "kind_name": "미국 주간",
+   "period": "2026-W48",
+   "title": "미국 주간 리포트 · 2026년 48주차 (11/19~11/25)",
+   "made": "2026-11-26",
+   "final": false,
+   "conclusions": [
+    "지난주 사무·전문직 새 공고 5,222개 · 마감 5,702개, 열린 사무·전문직 공고 40,748개 (64개 회사). 현장직은 따로 30,607개 열려 있어요.",
+    "사무·전문직 새 공고가 가장 많은 곳은 Amazon (1,161개) · Google (368개).",
+    "이번 주 마감의 13.4%는 7일 안에 닫혔고, 열린 공고의 46.9%는 60일 넘게 열려 있어요."
+   ],
+   "path": "us-weekly/2026-W48/"
+  }
+ ]
+}
