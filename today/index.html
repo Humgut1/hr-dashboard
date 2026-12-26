@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘 바뀐 것</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 오늘 바뀐 것: 날짜마다 회사별 공고 변동(숫자만). 자료는 ../today.json (today_page.py). 생김새는 회사 분석 화면과 같은 토큰 */
+:root {
+  color-scheme: light;
+  --bg: #f2f4f6; --card: #ffffff; --sunken: #f2f4f6; --text: #191f28; --text2: #4e5968; --muted: #8b95a1;
+  --line: #e5e8eb; --tint: #e8f3ff; --tint-text: #1b64da; --dim: #d1d6db; --good: #03a94d; --bad: #f04452; --warn: #b76e00;
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --r: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101013; --card: #1d1d22; --sunken: #2a2a31; --text: #f2f2f4; --text2: #c3c3c9; --muted: #8d8d96;
+    --line: #2c2c34; --tint: #1c2b45; --tint-text: #8ab8ff; --dim: #45454e; --good: #2ec46f; --bad: #ff6370; --warn: #e0a030;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 var(--sans); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+main { max-width: 1280px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 16px; }
+h1 { font-size: 26px; letter-spacing: -.03em; margin: 0; }
+.updated { color: var(--muted); font-size: 13px; margin: 0; }
+.lead { margin: 4px 0 0; color: var(--text2); max-width: 72ch; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+select, input[type=search], button.step { font: 600 15px var(--sans); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+button.step { cursor: pointer; }
+button.step:disabled { color: var(--dim); cursor: default; }
+input[type=search] { flex: 1; min-width: 160px; max-width: 320px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile { background: var(--card); border-radius: var(--r); padding: 18px 20px; display: grid; gap: 2px; }
+.tile span { color: var(--text2); font-size: 13.5px; font-weight: 500; }
+.tile b { font-size: 22px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.tile small { color: var(--muted); font-size: 12.5px; }
+.fig { background: var(--card); border-radius: var(--r); padding: 22px; display: grid; gap: 8px; min-width: 0; }
+.scroll { overflow-x: auto; margin: 0 -6px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+th { font-weight: 600; color: var(--muted); font-size: 12.5px; cursor: pointer; user-select: none; }
+th:hover { color: var(--text); }
+th.on { color: var(--tint-text); }
+tbody tr:hover td { background: var(--sunken); }
+td:first-child { font-weight: 600; }
+td.l { color: var(--text2); }
+.up { color: var(--good); font-weight: 600; } .down { color: var(--bad); font-weight: 600; } .na { color: var(--dim); }
+.flag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 8px; background: var(--sunken); color: var(--text2); margin-left: 6px; }
+.flag.fail { color: var(--warn); }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+@media (max-width: 640px) { main { padding-top: 16px; } }
+</style>
+</head>
+<body>
+<script src="../nav.js" data-page="today"></script>
+<main>
+  <header>
+    <h1>오늘 바뀐 것</h1>
+    <p class="lead">날짜를 고르면 그날 공고가 바뀐 회사를 모두 보여 줍니다. 안 바뀐 회사는 합계에만 들어갑니다.</p>
+    <p class="updated" id="updated"></p>
+  </header>
+  <div class="row">
+    <button class="step" id="prev" aria-label="앞 날짜">←</button>
+    <select id="day" aria-label="날짜"></select>
+    <button class="step" id="next" aria-label="뒷 날짜">→</button>
+    <select id="group" aria-label="업종"></select>
+    <input type="search" id="q" placeholder="회사 이름 찾기" aria-label="회사 이름 찾기">
+  </div>
+  <section class="tiles" id="tiles"></section>
+  <section class="fig">
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th data-k="0">회사</th><th data-k="1" class="l" id="thGroup">업종</th><th data-k="2">진행 공고</th>
+          <th data-k="3">신규</th><th data-k="4">마감</th><th data-k="5" id="thMod">수정</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>이 날 바뀐 회사가 없습니다.</p>
+  </section>
+</main>
+<script>
+(async () => {
+  const C = window.SITE_COUNTRY === "US" ? "US" : "KR";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, x => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[x]));
+  const n = x => Number(x).toLocaleString("ko-KR");
+  const WEEK = "일월화수목금토";
+  let data;
+  try {
+    data = await (await fetch("../today.json", {cache: "no-cache"})).json();
+  } catch (e) {
+    $("updated").textContent = "자료를 아직 못 읽었습니다. 잠시 뒤 다시 열어 주세요.";
+    return;
+  }
+  const days = Object.keys(data[C] || {}).sort().reverse();
+  if (!days.length) { $("updated").textContent = "아직 자료가 없습니다."; return; }
+  $("updated").textContent = `${C === "US" ? "미국" : "한국"} · 최근 ${days.length}일 · ${data.updated} 만듦`;
+  $("day").innerHTML = days.map(d => `<option value="${d}">${d} (${WEEK[new Date(d + "T00:00:00").getDay()]})</option>`).join("");
+  const want = new URLSearchParams(location.search).get("d");
+  $("day").value = days.includes(want) ? want : days[0];
+  if (C === "US") { $("group").hidden = true; $("thGroup").hidden = true; $("thMod").hidden = true; }
+  let sort = [null, -1];   // 처음에는 자료가 준 순서 (많이 바뀐 회사부터)
+
+  function draw() {
+    const d = $("day").value, day = data[C][d], s = day.sum;
+    const i = days.indexOf(d);
+    $("prev").disabled = i >= days.length - 1;
+    $("next").disabled = i <= 0;
+    $("tiles").innerHTML = [
+      ["회사", n(s.companies) + "곳", s.failed ? `못 읽음 ${n(s.failed)}곳` : s.first ? `처음 기록 ${n(s.first)}곳` : ""],
+      ["진행 공고", n(s.total), ""],
+      ["신규", "+" + n(s.new), ""],
+      ["마감", "−" + n(s.closed), ""],
+      ...(C === "KR" ? [["수정", n(s.mod), ""]] : []),
+      ["바뀐 회사", n(s.moved) + "곳", ""],
+    ].map(([a, b, c]) => `<div class="tile"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("");
+
+    if (C === "KR") {
+      const keep = $("group").value;
+      const groups = [...new Set(day.rows.map(r => r[1]))].sort();
+      $("group").innerHTML = `<option value="">업종 전체</option>` + groups.map(g => `<option>${esc(g)}</option>`).join("");
+      if (groups.includes(keep)) $("group").value = keep;
+    }
+    const g = $("group").value, q = $("q").value.trim().toLowerCase();
+    let rows = day.rows.filter(r => (!g || r[1] === g) && (!q || r[0].toLowerCase().includes(q)));
+    if (sort[0] !== null) {
+      const [k, dir] = sort;
+      rows = [...rows].sort((a, b) => (typeof a[k] === "number" ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), "ko")) * dir);
+    }
+    document.querySelectorAll("th").forEach(th => th.classList.toggle("on", Number(th.dataset.k) === sort[0]));
+    const cell = (v, cls, sign) => v ? `<td class="${cls}">${sign}${n(v)}</td>` : `<td class="na">–</td>`;
+    $("rows").innerHTML = rows.map(r => {
+      const flag = r[6] === "first" ? `<span class="flag">처음 기록</span>` : r[6] === "fail" ? `<span class="flag fail">못 읽음</span>` : "";
+      const first = r[6] === "first";
+      return `<tr><td>${esc(r[0])}${flag}</td>${C === "KR" ? `<td class="l">${esc(r[1])}</td>` : ""}<td>${r[6] === "fail" ? "–" : n(r[2])}</td>` +
+        (first ? `<td class="na">–</td><td class="na">–</td>` : cell(r[3], "up", "+") + cell(r[4], "down", "−")) +
+        (C === "KR" ? (first ? `<td class="na">–</td>` : cell(r[5], "", "")) : "") + `</tr>`;
+    }).join("");
+    $("empty").hidden = rows.length > 0;
+    const u = new URL(location.href);
+    u.searchParams.set("d", d);
+    history.replaceState(null, "", u);
+  }
+
+  $("day").onchange = draw;
+  $("group").onchange = draw;
+  $("q").oninput = draw;
+  $("prev").onclick = () => { $("day").selectedIndex += 1; draw(); };
+  $("next").onclick = () => { $("day").selectedIndex -= 1; draw(); };
+  document.querySelectorAll("th").forEach(th => th.onclick = () => {
+    const k = Number(th.dataset.k);
+    sort = sort[0] === k ? [k, -sort[1]] : [k, k <= 1 ? 1 : -1];
+    draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
